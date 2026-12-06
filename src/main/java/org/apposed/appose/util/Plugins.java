@@ -29,8 +29,6 @@
 
 package org.apposed.appose.util;
 
-import org.apposed.appose.Nullable;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -62,11 +60,11 @@ public final class Plugins {
 	 *
 	 * @return List of discovered instances.
 	 */
-	public static <T> List<T> discover(Class<T> iface, Comparator<T> comparator) {
-		List<T> singletons = new ArrayList<>();
-		Set<String> seen = new HashSet<>();
-		for (ClassLoader cl : classLoaders(iface)) {
-			for (T plugin : ServiceLoader.load(iface, cl)) {
+	public static <T> List<T> discover(final Class<T> iface, final Comparator<T> comparator) {
+		final List<T> singletons = new ArrayList<>();
+		final Set<String> seen = new HashSet<>();
+		for (final ClassLoader cl : classLoaders(iface)) {
+			for (final T plugin : ServiceLoader.load(iface, cl)) {
 				if (seen.add(plugin.getClass().getName())) singletons.add(plugin);
 			}
 		}
@@ -74,18 +72,17 @@ public final class Plugins {
 		return singletons;
 	}
 
-	public static <E extends Throwable, T> @Nullable T find(Collection<T> plugins,
-															Predicate<T> condition)
+	public static <E extends Throwable, T> T find(final Collection<T> plugins, final Predicate<T> condition)
 	{
 		return plugins.stream().filter(condition).findFirst().orElse(null);
 	}
 
-	public static <T, U> @Nullable U create(Class<T> iface, Function<T, U> creator) {
-		Set<String> seen = new HashSet<>();
-		for (ClassLoader cl : classLoaders(iface)) {
-			for (T factory : ServiceLoader.load(iface, cl)) {
+	public static <T, U> U create(final Class<T> iface, final Function<T, U> creator) {
+		final Set<String> seen = new HashSet<>();
+		for (final ClassLoader cl : classLoaders(iface)) {
+			for (final T factory : ServiceLoader.load(iface, cl)) {
 				if (!seen.add(factory.getClass().getName())) continue;
-				U result = creator.apply(factory);
+				final U result = creator.apply(factory);
 				if (result != null) return result;
 			}
 		}
@@ -100,9 +97,9 @@ public final class Plugins {
 	 * built-in implementations are always found even when the TCCL has no
 	 * visibility into appose's JAR (e.g. in OSGi containers).
 	 */
-	private static <T> List<ClassLoader> classLoaders(Class<T> iface) {
-		List<ClassLoader> loaders = new ArrayList<>();
-		ClassLoader tccl = Thread.currentThread().getContextClassLoader();
+	private static <T> List<ClassLoader> classLoaders(final Class<T> iface) {
+		final List<ClassLoader> loaders = new ArrayList<>();
+		final ClassLoader tccl = Thread.currentThread().getContextClassLoader();
 		if (tccl != null) loaders.add(tccl);
 		if (iface.getClassLoader() != tccl) loaders.add(iface.getClassLoader());
 		return loaders;
