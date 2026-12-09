@@ -105,6 +105,11 @@ public class LazyEnvironment {
 		return this;
 	}
 
+	public LazyEnvironment removeBuildListener(BuildListener listener) {
+		listeners.remove(listener);
+		return this;
+	}
+
 	/** Whether the environment has been built by this instance. */
 	public boolean isBuilt() {
 		return env != null;

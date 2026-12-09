@@ -1110,6 +1110,8 @@ public class Service implements AutoCloseable {
 		catch (InterruptedException exc) {
 			// Treat interruption as a request to shut down.
 			debugService(Messages.stackTrace(exc));
+			// The worker process may still be running; nothing to clean up yet.
+			if (process.isAlive()) return;
 		}
 		debugService("<worker process termination detected>");
 
