@@ -50,19 +50,70 @@ package org.apposed.appose;
 public interface BuildListener {
 
 	/** Called when a build (or up-to-date check) of the environment begins. */
-	default void buildStarted(String envName) {}
+	default void buildStarted(final String envName) {}
 
 	/** Called as the build advances; {@code maximum} is 0 when unknown. */
-	default void buildProgress(String envName, String title, long current,
-		long maximum)
+	default void buildProgress(final String envName, final String title, final long current,
+		final long maximum)
 	{}
 
 	/** Called with the build tool's stdout. */
-	default void buildOutput(String envName, String text) {}
+	default void buildOutput(final String envName, final String text) {}
 
 	/** Called with the build tool's stderr, which is not a failure signal. */
-	default void buildError(String envName, String text) {}
+	default void buildError(final String envName, final String text) {}
 
 	/** Called when the build ends; {@code error} is null on success. */
-	default void buildFinished(String envName, @Nullable Throwable error) {}
+	default void buildFinished(final String envName, @Nullable final Throwable error) {}
+
+	public static final BuildListener VOID = new BuildListener()
+	{};
+
+	public static final BuildListener STD = new BuildListener()
+	{
+
+		@Override
+		public void buildStarted( final String envName )
+		{
+			System.out.println( "[" + envName + "] Build started" );
+		}
+
+		@Override
+		public void buildProgress( final String envName, final String title, final long current,
+				final long maximum )
+		{
+			System.out.println( "[" + envName + "] " + title + " (" + current + "/" +
+					maximum + ")" );
+		}
+
+		@Override
+		public void buildOutput( final String envName, final String text )
+		{
+			System.out.println( "[" + envName + "] " + text );
+		}
+
+		@Override
+		public void buildError( final String envName, final String text )
+		{
+			if ( text != null && text.contains( "The" ) && text.contains( "environment has been installed." ) )
+			{
+				buildOutput( envName, "Environment is ready." );
+				return;
+			}
+			System.err.println( "[" + envName + "] ERROR: " + text );
+		}
+
+		@Override
+		public void buildFinished( final String envName, @Nullable final Throwable error )
+		{
+			if ( error == null )
+				System.out.println( "[" + envName + "] Build finished" );
+			else
+			{
+				System.err.println( "[" + envName + "] Build finished with error: " +
+						error.getMessage() );
+				error.printStackTrace();
+			}
+		}
+	};
 }
