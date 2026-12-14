@@ -103,9 +103,13 @@ jobs:
         shell: bash
 
       - name: Check out appose-python
-        # NB: The tests install a sibling appose-python into the environments
-        # they build (see TestBase), so they run against its latest code.
-        run: .github/checkout-sibling.sh appose-python
+        # NB: The tests install this sibling appose-python into the environments
+        # they build (see ApposeRequirement), so they run against its latest
+        # code. Its path must be absolute, since a release build runs the tests
+        # from target/checkout, beside which there is no ../appose-python.
+        run: |
+          .github/checkout-sibling.sh appose-python
+          echo "APPOSE_PYTHON_REQUIREMENT=$GITHUB_WORKSPACE/../appose-python" >> "$GITHUB_ENV"
         shell: bash
 
       - name: Execute the build
