@@ -36,6 +36,7 @@ on:
 
 jobs:
   build:
+    name: ${{ matrix.os }}, appose-python ${{ matrix.appose-python }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
 
@@ -43,6 +44,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        # NB: Test against both the latest code and the latest release of
+        # appose-python, since users may combine this code with either.
+        appose-python: [main, release]
 
     steps:
       - uses: actions/checkout@v4
@@ -103,6 +107,7 @@ jobs:
         shell: bash
 
       - name: Check out appose-python
+        if: matrix.appose-python == 'main'
         # NB: The tests install this sibling appose-python into the environments
         # they build (see ApposeRequirement), so they run against its latest
         # code. Its path must be absolute, since a release build runs the tests
@@ -112,7 +117,13 @@ jobs:
           echo "APPOSE_PYTHON_REQUIREMENT=$GITHUB_WORKSPACE/../appose-python" >> "$GITHUB_ENV"
         shell: bash
 
+      - name: Choose the released appose-python
+        if: matrix.appose-python == 'release'
+        run: .github/choose-released-python.sh
+        shell: bash
+
       - name: Execute the build
+        if: env.SKIP_BUILD != '1'
         run: .github/build.sh
         shell: bash
         env:
